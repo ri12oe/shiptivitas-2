@@ -56,7 +56,9 @@ Acceptance Criteria
 
 This is a node js application using Express
 
-To run the application make sure you have node installed.
+To run the application, install Node.js 22 or newer. The SQLite dependency
+includes prebuilt binaries for Windows ARM64; other platforms without a
+prebuilt binary may require C++ build tools.
 
 Once you have cloned the repo, run:
 <code> npm install </code>
@@ -66,6 +68,9 @@ Start the server by running:
 <code> npm start </code>
 This command will run the Express server on localhost:3001
 
+Start the Shiptivitas frontend separately on localhost:3000. Its development
+server proxies `/api` requests to this server.
+
 Try the API by running:
 ### curl -X GET http://localhost:3001/api/v1/clients
 ### curl -X GET http://localhost:3001/api/v1/clients?status=backlog
@@ -73,7 +78,9 @@ Try the API by running:
 ### curl -X PUT http://localhost:3001/api/v1/clients/1 -H "Content-Type: application/json" -d '{"status":"in-progress", "priority": 6}'
 
 
-For this task, you only need to update the API for updating client detail.
+The board loads clients with `GET /api/v1/clients` and saves a move with
+`PUT /api/v1/clients/{id}` using a JSON object with optional `status` and
+`priority`. The response contains the full updated client list.
 
 Valid status:
 - backlog
@@ -82,7 +89,14 @@ Valid status:
 
 `client.priority` should be unique per status. Ordered from 1 to x where priority 1 means most important client.
 
-Some sample curl to help you test your code (make sure you restart your server each time you run this):
+Priority is a 1-based position in the destination lane after removing the
+moving client. An omitted priority appends a client moved to another lane;
+within the same lane it leaves the position unchanged. An omitted status keeps
+the current lane. Invalid statuses, IDs, and out-of-range priorities return
+400 without changing the board. Inconsistent existing lane priorities return
+409 and must be corrected before moving cards in that lane.
+
+Some sample curl commands (these update `clients.db`):
 
 Should do nothing
 
